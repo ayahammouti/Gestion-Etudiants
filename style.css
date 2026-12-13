@@ -1,0 +1,167 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f1f5f9;
+    color: #263445;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(135deg, #17365d, #3274ad);
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin: 0 0 10px;
+}
+
+header p {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+/* NAVIGATION */
+nav {
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+nav a {
+    color: #17365d;
+    text-decoration: none;
+    padding: 20px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    background: #e5effa;
+    color: #3274ad;
+}
+
+/* MAIN */
+main {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+/* SECTIONS */
+section {
+    background: white;
+    padding: 30px;
+    margin-bottom: 30px;
+    border-radius: 14px;
+    border-left: 5px solid #3274ad;
+    box-shadow: 0 5px 20px #0000000c;
+}
+
+section h2 {
+    color: #17365d;
+    font-size: 25px;
+    margin-top: 0;
+}
+
+section h3 {
+    color: #3274ad;
+    margin-top: 25px;
+}
+
+p {
+    line-height: 1.7;
+}
+
+/* INPUTS */
+input {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 14px 0;
+    border: 1px solid #d6dee8;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #3274ad;
+    box-shadow: 0 0 0 3px #3274ad20;
+}
+
+/* BUTTONS */
+button {
+    background: #24558a;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    margin: 5px 5px 5px 0;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #3274ad;
+    transform: translateY(-2px);
+}
+
+/* LISTS */
+#listeEtudiants > div,
+#listeNotes > div,
+#listeAbsences > div {
+    background: #f8fafc;
+    border: 1px solid #e1e8f0;
+    border-radius: 9px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+#listeEtudiants p,
+#listeNotes p,
+#listeAbsences p {
+    font-weight: 500;
+}
+
+/* FOOTER */
+footer {
+    background: #17365d;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 25px;
+    }
+
+    nav {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    section {
+        padding: 20px;
+    }
+
+    main {
+        padding: 10px;
+    }
+}
+
