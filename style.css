@@ -122,4 +122,194 @@ footer small { color: #9fb2c8; font-size: 10px; }
   .form-grid, .login-layout { grid-template-columns: 1fr; }
   .list-toolbar { align-items: stretch; flex-direction: column; }
   .search-input { max-width: none; }
+} 
+/* AMELIORATION DE L'INTERFACE - MARYAME */
+
+/* Arrière-plan et couleurs */
+body {
+    background: linear-gradient(135deg, #eef4ff, #f8fafc);
+}
+
+/* Menu de navigation */
+.topbar {
+    box-shadow: 0 4px 18px rgba(20, 43, 74, 0.08);
+}
+
+.nav-link {
+    transition: background 0.25s, color 0.25s;
+}
+
+.nav-link:hover {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+/* Carte principale */
+.hero-card {
+    background: linear-gradient(135deg, #142b4a, #2868b2, #3b82f6);
+    border-radius: 24px;
+}
+
+/* Cartes des statistiques */
+.stat-card {
+    transition: transform 0.25s, box-shadow 0.25s;
+    border-top: 3px solid #2868b2;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(40, 104, 178, 0.15);
+}
+
+/* Sections */
+.panel {
+    border-radius: 20px;
+    border-top: 4px solid #2868b2;
+}
+
+/* Boutons */
+.btn {
+    transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(20, 43, 74, 0.12);
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-danger:hover {
+    background: #b42318;
+    color: white;
+}
+
+/* Formulaires */
+.form-grid {
+    background: #f1f6fc;
+}
+
+input,
+select {
+    border-radius: 10px;
+    min-height: 44px;
+}
+
+input:hover,
+select:hover {
+    border-color: #76a4d5;
+}
+
+input:focus,
+select:focus {
+    border-color: #2868b2;
+    box-shadow: 0 0 0 4px rgba(40, 104, 178, 0.12);
+}
+
+/* Navigation au clavier */
+.btn:focus-visible,
+.nav-link:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+/* Tableaux */
+th {
+    background: #142b4a;
+    color: white;
+    font-size: 12px;
+}
+
+td {
+    font-size: 13px;
+}
+
+tbody tr:nth-child(even) {
+    background: #f1f6fc;
+}
+
+tbody tr:hover {
+    background: #e0edff;
+}
+
+.table-wrap {
+    box-shadow: 0 4px 12px rgba(20, 43, 74, 0.06);
+}
+
+/* Espacement des boutons */
+.form-actions {
+    flex-wrap: wrap;
+}
+
+/* Notifications */
+.toast {
+    background: #166534;
+    border-left: 5px solid #4ade80;
+}
+
+.toast {
+    max-width: calc(100vw - 44px);
+}
+
+/* Pied de page */
+footer {
+    background: linear-gradient(135deg, #142b4a, #1d518f);
+}
+
+/* Adaptation aux téléphones */
+@media (max-width: 600px) {
+    html {
+        scroll-padding-top: 150px;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+    }
+
+    .form-actions .btn {
+        flex: 1 1 140px;
+    }
+
+    input,
+    select {
+        font-size: 16px;
+    }
+
+    .stat-card {
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .stat-label {
+        overflow-wrap: anywhere;
+    }
+
+    .toast {
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+        max-width: none;
+    }
+}
+
+/* Réduction des animations */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .btn,
+    .stat-card,
+    .nav-link,
+    .toast {
+        transition: none;
+    }
+
+    .btn:hover,
+    .btn:active,
+    .stat-card:hover {
+        transform: none;
+    }
 }
