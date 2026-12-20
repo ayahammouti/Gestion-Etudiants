@@ -1,0 +1,13 @@
+LIENS DU PROJET — GESTION DES ÉTUDIANTS
+
+Dépôt GitHub :
+https://github.com/ayahammouti/Gestion-Etudiants
+
+Site déployé :
+À compléter après le déploiement sur Netlify.
+
+Plateforme de déploiement :
+Netlify
+
+Technologies :
+HTML5, CSS3, JavaScript, localStorage.

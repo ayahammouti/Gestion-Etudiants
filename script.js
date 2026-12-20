@@ -1,392 +1,282 @@
+const STORAGE_KEYS = {
+  students: "edugestion_etudiants",
+  notes: "edugestion_notes",
+  absences: "edugestion_absences",
+  user: "edugestion_user"
+};
 
-let etudiants = JSON.parse(localStorage.getItem("etudiants")) || [];
+function loadData(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch { return []; }
+}
+let etudiants = loadData(STORAGE_KEYS.students);
+let notes = loadData(STORAGE_KEYS.notes);
+let absences = loadData(STORAGE_KEYS.absences);
+let currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.user) || "null");
 
-let section = document.getElementById("etudiants");
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
 
-section.innerHTML = `
-    <h2>Gestion des étudiants</h2>
-
-    <input type="text" id="nom" placeholder="Nom et prénom">
-    <input type="email" id="email" placeholder="Adresse e-mail">
-    <input type="text" id="filiere" placeholder="Filière">
-    <input type="text" id="niveau" placeholder="Niveau d'étude">
-
-    <button onclick="ajouterEtudiant()">Ajouter</button>
-
-    <h3>Liste des étudiants</h3>
-
-    <input type="text" id="recherche"
-           placeholder="Rechercher un étudiant"
-           oninput="afficherEtudiants()">
-
-    <div id="listeEtudiants"></div>
-`;
-
-function enregistrer() {
-    localStorage.setItem("etudiants", JSON.stringify(etudiants));
+function saveAll() {
+  localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(etudiants));
+  localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notes));
+  localStorage.setItem(STORAGE_KEYS.absences, JSON.stringify(absences));
+}
+function toast(message) {
+  const box = $("toast");
+  box.textContent = message;
+  box.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => box.classList.remove("show"), 2600);
+}
+function emptyRow(cols, message) {
+  return `<tr><td colspan="${cols}" class="empty-state">${message}</td></tr>`;
+}
+function studentById(id) {
+  return etudiants.find(s => s.id === id);
+}
+function refreshStudentSelects() {
+  const options = `<option value="">Choisir un étudiant</option>` +
+    etudiants.map(s => `<option value="${s.id}">${escapeHTML(s.nom)}</option>`).join("");
+  $("etudiantNote").innerHTML = options;
+  $("nomAbsence").innerHTML = options;
+}
+function renderStudents() {
+  const query = $("recherche").value.trim().toLowerCase();
+  const filtered = etudiants.filter(s =>
+    [s.nom, s.email, s.filiere, s.niveau].some(v => String(v).toLowerCase().includes(query))
+  );
+  $("listeEtudiants").innerHTML = filtered.length ? filtered.map(s => `
+    <tr>
+      <td><span class="student-name">${escapeHTML(s.nom)}</span></td>
+      <td>${escapeHTML(s.email)}</td>
+      <td><span class="pill">${escapeHTML(s.filiere)}</span></td>
+      <td>${escapeHTML(s.niveau)}</td>
+      <td class="action-cell">
+        <button class="btn btn-light btn-small" data-action="edit-student" data-id="${s.id}">Modifier</button>
+        <button class="btn btn-danger btn-small" data-action="delete-student" data-id="${s.id}">Supprimer</button>
+      </td>
+    </tr>`).join("") : emptyRow(5, query ? "Aucun résultat pour cette recherche." : "Aucun étudiant enregistré pour le moment.");
+}
+function renderNotes() {
+  $("listeNotes").innerHTML = notes.length ? notes.map(n => {
+    const student = studentById(n.studentId);
+    return `<tr>
+      <td>${escapeHTML(student ? student.nom : "Étudiant supprimé")}</td>
+      <td>${escapeHTML(n.matiere)}</td>
+      <td><span class="pill">${escapeHTML(n.note)}/20</span></td>
+      <td>${escapeHTML(n.coefficient)}</td>
+      <td>${escapeHTML(n.date)}</td>
+      <td class="action-cell">
+        <button class="btn btn-light btn-small" data-action="edit-note" data-id="${n.id}">Modifier</button>
+        <button class="btn btn-danger btn-small" data-action="delete-note" data-id="${n.id}">Supprimer</button>
+      </td>
+    </tr>`;
+  }).join("") : emptyRow(6, "Aucune note enregistrée.");
+}
+function renderAbsences() {
+  $("listeAbsences").innerHTML = absences.length ? absences.map(a => {
+    const student = studentById(a.studentId);
+    return `<tr>
+      <td>${escapeHTML(student ? student.nom : "Étudiant supprimé")}</td>
+      <td>${escapeHTML(a.matiere)}</td>
+      <td>${escapeHTML(a.date)}</td>
+      <td>${escapeHTML(a.remarque || "—")}</td>
+      <td class="action-cell">
+        <button class="btn btn-light btn-small" data-action="edit-absence" data-id="${a.id}">Modifier</button>
+        <button class="btn btn-danger btn-small" data-action="delete-absence" data-id="${a.id}">Supprimer</button>
+      </td>
+    </tr>`;
+  }).join("") : emptyRow(5, "Aucune absence enregistrée.");
+}
+function renderStats() {
+  $("statStudents").textContent = etudiants.length;
+  $("statNotes").textContent = notes.length;
+  $("statAbsences").textContent = absences.length;
+  $("heroStudents").textContent = etudiants.length;
+  $("heroNotes").textContent = notes.length;
+  $("heroAbsences").textContent = absences.length;
+  if (!notes.length) $("statAverage").textContent = "—";
+  else {
+    const totalCoef = notes.reduce((sum, n) => sum + Number(n.coefficient), 0);
+    const average = notes.reduce((sum, n) => sum + Number(n.note) * Number(n.coefficient), 0) / totalCoef;
+    $("statAverage").textContent = average.toFixed(2);
+  }
+}
+function renderAll() {
+  refreshStudentSelects();
+  renderStudents();
+  renderNotes();
+  renderAbsences();
+  renderStats();
+  renderUser();
 }
 
-function ajouterEtudiant() {
-    let nom = document.getElementById("nom").value;
-    let email = document.getElementById("email").value;
-    let filiere = document.getElementById("filiere").value;
-    let niveau = document.getElementById("niveau").value;
-
-    if (nom.trim() === "" || email.trim() === "" ||
-        filiere.trim() === "" || niveau.trim() === "") {
-        alert("Veuillez remplir tous les champs !");
-        return;
-    }
-
-    let etudiant = {
-        nom: nom,
-        email: email,
-        filiere: filiere,
-        niveau: niveau
-    };
-
-    etudiants.push(etudiant);
-    enregistrer();
-    afficherEtudiants();
-
-    document.getElementById("nom").value = "";
-    document.getElementById("email").value = "";
-    document.getElementById("filiere").value = "";
-    document.getElementById("niveau").value = "";
+function resetStudentForm() {
+  $("studentForm").reset();
+  $("studentId").value = "";
+  $("studentSubmit").textContent = "Ajouter l'étudiant";
+  $("studentCancel").hidden = true;
 }
+$("studentForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const id = $("studentId").value;
+  const student = {
+    id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    nom: $("nom").value.trim(),
+    email: $("email").value.trim(),
+    filiere: $("filiere").value.trim(),
+    niveau: $("niveau").value.trim()
+  };
+  if (etudiants.some(s => s.email.toLowerCase() === student.email.toLowerCase() && s.id !== id)) {
+    toast("Cette adresse e-mail est déjà utilisée.");
+    return;
+  }
+  if (id) {
+    etudiants = etudiants.map(s => s.id === id ? student : s);
+    toast("Les informations de l'étudiant ont été modifiées.");
+  } else {
+    etudiants.push(student);
+    toast("Étudiant ajouté avec succès.");
+  }
+  saveAll(); resetStudentForm(); renderAll();
+});
+$("studentCancel").addEventListener("click", resetStudentForm);
+$("recherche").addEventListener("input", renderStudents);
 
-function afficherEtudiants() {
-    let liste = document.getElementById("listeEtudiants");
-    let recherche = document.getElementById("recherche").value.toLowerCase();
-
-    liste.innerHTML = "";
-
-    etudiants.forEach(function(etudiant, index) {
-        if (etudiant.nom.toLowerCase().includes(recherche)) {
-            let bloc = document.createElement("div");
-            let texte = document.createElement("p");
-
-            texte.textContent = etudiant.nom + " | " +
-                etudiant.email + " | " +
-                etudiant.filiere + " | " +
-                etudiant.niveau;
-
-            bloc.appendChild(texte);
-
-            let modifier = document.createElement("button");
-            modifier.textContent = "Modifier";
-            modifier.onclick = () => modifierEtudiant(index);
-
-            let supprimer = document.createElement("button");
-            supprimer.textContent = "Supprimer";
-            supprimer.onclick = () => supprimerEtudiant(index);
-
-            bloc.appendChild(modifier);
-            bloc.appendChild(supprimer);
-            bloc.appendChild(document.createElement("hr"));
-
-            liste.appendChild(bloc);
-        }
-    });
+function resetNoteForm() {
+  $("noteForm").reset(); $("noteId").value = "";
+  $("coefficient").value = "1";
+  $("noteSubmit").textContent = "Ajouter la note";
+  $("noteCancel").hidden = true;
 }
+$("noteForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const id = $("noteId").value;
+  const studentId = $("etudiantNote").value;
+  const noteValue = Number($("note").value);
+  const coefficient = Number($("coefficient").value);
+  if (!studentId) return toast("Veuillez choisir un étudiant.");
+  if (noteValue < 0 || noteValue > 20 || coefficient < 1) return toast("Vérifiez la note et le coefficient.");
+  const item = {
+    id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    studentId, matiere: $("matiere").value.trim(),
+    note: noteValue, coefficient, date: $("dateNote").value
+  };
+  if (id) {
+    notes = notes.map(n => n.id === id ? item : n);
+    toast("Note modifiée avec succès.");
+  } else {
+    notes.push(item); toast("Note ajoutée avec succès.");
+  }
+  saveAll(); resetNoteForm(); renderAll();
+});
+$("noteCancel").addEventListener("click", resetNoteForm);
 
-function supprimerEtudiant(index) {
-    if (confirm("Voulez-vous supprimer cet étudiant ?")) {
-        etudiants.splice(index, 1);
-        enregistrer();
-        afficherEtudiants();
-    }
+function resetAbsenceForm() {
+  $("absenceForm").reset(); $("absenceId").value = "";
+  $("absenceSubmit").textContent = "Enregistrer l'absence";
+  $("absenceCancel").hidden = true;
 }
+$("absenceForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const id = $("absenceId").value;
+  const studentId = $("nomAbsence").value;
+  if (!studentId) return toast("Veuillez choisir un étudiant.");
+  const item = {
+    id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    studentId, matiere: $("matiereAbsence").value.trim(),
+    date: $("dateAbsence").value, remarque: $("remarque").value.trim()
+  };
+  if (id) {
+    absences = absences.map(a => a.id === id ? item : a);
+    toast("Absence modifiée avec succès.");
+  } else {
+    absences.push(item); toast("Absence enregistrée avec succès.");
+  }
+  saveAll(); resetAbsenceForm(); renderAll();
+});
+$("absenceCancel").addEventListener("click", resetAbsenceForm);
 
-function modifierEtudiant(index) {
-    let etudiant = etudiants[index];
+document.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const { action, id } = button.dataset;
+  if (action === "edit-student") {
+    const s = etudiants.find(x => x.id === id); if (!s) return;
+    $("studentId").value = s.id; $("nom").value = s.nom; $("email").value = s.email;
+    $("filiere").value = s.filiere; $("niveau").value = s.niveau;
+    $("studentSubmit").textContent = "Enregistrer les modifications";
+    $("studentCancel").hidden = false; $("etudiants").scrollIntoView({behavior:"smooth"});
+  }
+  if (action === "delete-student" && confirm("Supprimer cet étudiant et ses notes/absences associées ?")) {
+    etudiants = etudiants.filter(s => s.id !== id);
+    notes = notes.filter(n => n.studentId !== id);
+    absences = absences.filter(a => a.studentId !== id);
+    saveAll(); renderAll(); toast("Étudiant et données associées supprimés.");
+  }
+  if (action === "edit-note") {
+    const n = notes.find(x => x.id === id); if (!n) return;
+    $("noteId").value = n.id; $("etudiantNote").value = n.studentId;
+    $("matiere").value = n.matiere; $("note").value = n.note;
+    $("coefficient").value = n.coefficient; $("dateNote").value = n.date;
+    $("noteSubmit").textContent = "Enregistrer la modification";
+    $("noteCancel").hidden = false; $("notes").scrollIntoView({behavior:"smooth"});
+  }
+  if (action === "delete-note" && confirm("Supprimer cette note ?")) {
+    notes = notes.filter(n => n.id !== id); saveAll(); renderAll(); toast("Note supprimée.");
+  }
+  if (action === "edit-absence") {
+    const a = absences.find(x => x.id === id); if (!a) return;
+    $("absenceId").value = a.id; $("nomAbsence").value = a.studentId;
+    $("matiereAbsence").value = a.matiere; $("dateAbsence").value = a.date;
+    $("remarque").value = a.remarque || "";
+    $("absenceSubmit").textContent = "Enregistrer la modification";
+    $("absenceCancel").hidden = false; $("absences").scrollIntoView({behavior:"smooth"});
+  }
+  if (action === "delete-absence" && confirm("Supprimer cette absence ?")) {
+    absences = absences.filter(a => a.id !== id); saveAll(); renderAll(); toast("Absence supprimée.");
+  }
+});
 
-    let nom = prompt("Nom et prénom :", etudiant.nom);
-    let email = prompt("Email :", etudiant.email);
-    let filiere = prompt("Filière :", etudiant.filiere);
-    let niveau = prompt("Niveau :", etudiant.niveau);
-
-    if (nom && email && filiere && niveau) {
-        etudiants[index] = { nom, email, filiere, niveau };
-        enregistrer();
-        afficherEtudiants();
-    }
+const demoAccounts = {
+  "admin@edugestion.ma": { password: "admin123", role: "Administrateur" },
+  "prof@edugestion.ma": { password: "prof123", role: "Enseignant" }
+};
+function renderUser() {
+  $("userStatus").textContent = currentUser ? `${currentUser.email} · ${currentUser.role}` : "Mode démonstration";
+  $("logoutButton").hidden = !currentUser;
 }
-
-afficherEtudiants();
-
-
-let notes = JSON.parse(localStorage.getItem("notes")) || [];
-
-document.getElementById("notes").innerHTML = `
-    <h2>Gestion des notes</h2>
-
-    <input type="text" id="etudiantNote"
-           placeholder="Nom de l'étudiant">
-
-    <input type="text" id="matiere"
-           placeholder="Matière">
-
-    <input type="number" id="note"
-           placeholder="Note sur 20" min="0" max="20">
-
-    <input type="number" id="coefficient"
-           placeholder="Coefficient" min="1">
-
-    <label>Date de l'évaluation :</label>
-    <input type="date" id="dateNote">
-
-    <button onclick="ajouterNote()">Ajouter la note</button>
-
-    <h3>Liste des notes</h3>
-    <div id="listeNotes"></div>
-`;
-
-function ajouterNote() {
-    let etudiant = document.getElementById("etudiantNote").value.trim();
-    let matiere = document.getElementById("matiere").value.trim();
-    let note = document.getElementById("note").value;
-    let coefficient = document.getElementById("coefficient").value;
-    let date = document.getElementById("dateNote").value;
-
-    if (!etudiant || !matiere || note === "" ||
-        !coefficient || !date) {
-        alert("Veuillez remplir tous les champs !");
-        return;
-    }
-
-    if (Number(note) < 0 || Number(note) > 20 ||
-        Number(coefficient) <= 0) {
-        alert("Note ou coefficient invalide !");
-        return;
-    }
-
-    if (!etudiants.some(e => e.nom.toLowerCase() === etudiant.toLowerCase())) {
-        alert("Cet étudiant n'existe pas !");
-        return;
-    }
-
-    notes.push({
-        etudiant,
-        matiere,
-        note,
-        coefficient,
-        date
-    });
-
-    localStorage.setItem("notes", JSON.stringify(notes));
-    afficherNotes();
-}
-
-function afficherNotes() {
-    let liste = document.getElementById("listeNotes");
-    liste.innerHTML = "";
-
-    notes.forEach(function(n, index) {
-        let bloc = document.createElement("div");
-
-        let p = document.createElement("p");
-        p.textContent = n.etudiant + " | " +
-            n.matiere + " | " + n.note + "/20" +
-            " | Coefficient : " + n.coefficient +
-            " | " + n.date;
-
-        bloc.appendChild(p);
-
-        let bouton = document.createElement("button");
-        bouton.textContent = "Supprimer";
-        bouton.onclick = function() {
-            supprimerNote(index);
-        };
-
-        bloc.appendChild(bouton);
-        bloc.appendChild(document.createElement("hr"));
-        liste.appendChild(bloc);
-    });
-}
-
-function supprimerNote(index) {
-    if (confirm("Supprimer cette note ?")) {
-        notes.splice(index, 1);
-        localStorage.setItem("notes", JSON.stringify(notes));
-        afficherNotes();
-    }
-}
-
-afficherNotes();
-
-
-
-
-let absences = JSON.parse(localStorage.getItem("absences")) || [];
-
-let indexAbsenceEnCours = -1;
-
-document.getElementById("absences").innerHTML = `
-    <h2>Gestion des absences</h2>
-
-    <input type="text" id="nomAbsence"
-           placeholder="Nom de l'étudiant">
-
-    <input type="text" id="matiereAbsence"
-           placeholder="Matière concernée">
-
-    <label>Date de l'absence :</label>
-    <input type="date" id="dateAbsence">
-
-    <input type="text" id="remarque"
-           placeholder="Remarque éventuelle">
-
-    <button id="btnAbsence" onclick="ajouterAbsence()">
-        Enregistrer l'absence
-    </button>
-
-    <button id="btnAnnuler" onclick="annulerModification()"
-            style="display:none;">
-        Annuler
-    </button>
-
-    <h3>Historique des absences</h3>
-
-    <div id="listeAbsences"></div>
-`;
-
-function enregistrerAbsences() {
-    localStorage.setItem("absences", JSON.stringify(absences));
-}
-
-function ajouterAbsence() {
-
-    let nom = document.getElementById("nomAbsence").value.trim();
-    let matiere = document.getElementById("matiereAbsence").value.trim();
-    let date = document.getElementById("dateAbsence").value;
-    let remarque = document.getElementById("remarque").value.trim();
-
-    if (!nom || !matiere || !date) {
-        alert("Veuillez remplir les champs obligatoires !");
-        return;
-    }
-
-    let existe = etudiants.some(function(e) {
-        return e.nom.toLowerCase() === nom.toLowerCase();
-    });
-
-    if (!existe) {
-        alert("Cet étudiant n'existe pas !");
-        return;
-    }
-
-    let absence = { nom, matiere, date, remarque };
-
-    if (indexAbsenceEnCours === -1) {
-        absences.push(absence);
-        alert("Absence enregistrée avec succès !");
-    } else {
-        absences[indexAbsenceEnCours] = absence;
-        alert("Absence modifiée avec succès !");
-    }
-
-    enregistrerAbsences();
-    afficherAbsences();
-    viderFormulaire();
-}
-
-function afficherAbsences() {
-
-    let liste = document.getElementById("listeAbsences");
-    liste.innerHTML = "";
-
-    absences.forEach(function(a, index) {
-
-        let bloc = document.createElement("div");
-        let p = document.createElement("p");
-
-        p.textContent = a.nom + " | " + a.matiere +
-            " | " + a.date + " | " + a.remarque;
-
-        bloc.appendChild(p);
-
-        let modifier = document.createElement("button");
-        modifier.textContent = "Modifier";
-
-        modifier.onclick = function() {
-            modifierAbsence(index);
-        };
-
-        bloc.appendChild(modifier);
-
-        let supprimer = document.createElement("button");
-        supprimer.textContent = "Supprimer";
-
-        supprimer.onclick = function() {
-            supprimerAbsence(index);
-        };
-
-        bloc.appendChild(supprimer);
-        bloc.appendChild(document.createElement("hr"));
-
-        liste.appendChild(bloc);
-    });
-}
-
-function modifierAbsence(index) {
-
-    let a = absences[index];
-
-    document.getElementById("nomAbsence").value = a.nom;
-    document.getElementById("matiereAbsence").value = a.matiere;
-    document.getElementById("dateAbsence").value = a.date;
-    document.getElementById("remarque").value = a.remarque;
-
-    indexAbsenceEnCours = index;
-
-    document.getElementById("btnAbsence").textContent =
-        "Enregistrer la modification";
-
-    document.getElementById("btnAnnuler").style.display =
-        "inline-block";
-
-    document.getElementById("absences").scrollIntoView({
-        behavior: "smooth"
-    });
-}
-
-function supprimerAbsence(index) {
-
-    if (confirm("Voulez-vous supprimer cette absence ?")) {
-
-        absences.splice(index, 1);
-
-        enregistrerAbsences();
-        afficherAbsences();
-
-        if (indexAbsenceEnCours === index) {
-            viderFormulaire();
-        }
-
-        alert("Absence supprimée avec succès !");
-    }
-}
-
-function viderFormulaire() {
-
-    document.getElementById("nomAbsence").value = "";
-    document.getElementById("matiereAbsence").value = "";
-    document.getElementById("dateAbsence").value = "";
-    document.getElementById("remarque").value = "";
-
-    indexAbsenceEnCours = -1;
-
-    document.getElementById("btnAbsence").textContent =
-        "Enregistrer l'absence";
-
-    document.getElementById("btnAnnuler").style.display =
-        "none";
-}
-
-function annulerModification() {
-    viderFormulaire();
-}
-
-afficherAbsences();
-
+$("loginForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+  const account = demoAccounts[email];
+  if (!account || account.password !== password) {
+    $("loginMessage").textContent = "Identifiants incorrects. Utilisez l'un des comptes de démonstration.";
+    $("loginMessage").style.color = "#b42318";
+    return;
+  }
+  currentUser = { email, role: account.role };
+  localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(currentUser));
+  $("loginMessage").textContent = `Connexion réussie : ${account.role}.`;
+  $("loginMessage").style.color = "#16875d";
+  renderUser(); toast("Connexion réussie.");
+});
+$("logoutButton").addEventListener("click", () => {
+  currentUser = null; localStorage.removeItem(STORAGE_KEYS.user);
+  $("loginForm").reset(); $("loginMessage").textContent = "Vous êtes déconnecté. Les données du projet restent enregistrées sur cet appareil.";
+  $("loginMessage").style.color = "";
+  renderUser(); toast("Déconnexion effectuée.");
+});
+
+document.querySelectorAll(".nav-link").forEach(link => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
+
+renderAll();

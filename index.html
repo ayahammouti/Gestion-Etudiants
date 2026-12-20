@@ -1,76 +1,181 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des étudiants</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Plateforme de gestion des étudiants, des notes et des absences.">
+  <title>EduGestion | Gestion des étudiants</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <header>
-        <h1>Gestion des étudiants</h1>
-        <p>Plateforme de gestion scolaire</p>
-    </header>
-
-    <nav>
-        <a href="#accueil">Accueil</a>
-        <a href="#etudiants">Étudiants</a>
-        <a href="#notes">Notes</a>
-        <a href="#absences">Absences</a>
-        <a href="#connexion">Connexion</a>
+  <header class="topbar">
+    <a class="brand" href="#accueil" aria-label="EduGestion accueil">
+      <span class="brand-mark">E</span>
+      <span>Edu<span class="brand-light">Gestion</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="#accueil" class="nav-link active">Accueil</a>
+      <a href="#etudiants" class="nav-link">Étudiants</a>
+      <a href="#notes" class="nav-link">Notes</a>
+      <a href="#absences" class="nav-link">Absences</a>
+      <a href="#connexion" class="nav-link">Connexion</a>
     </nav>
+    <div class="topbar-user">
+      <span class="status-dot"></span>
+      <span id="userStatus">Mode démonstration</span>
+    </div>
+  </header>
 
-    <main>
+  <main class="container">
+    <section id="accueil" class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">ESPACE ADMINISTRATIF</span>
+        <h1>La gestion scolaire,<br><span>en toute simplicité.</span></h1>
+        <p>Une plateforme pour organiser les étudiants, suivre les résultats et gérer les absences depuis un seul espace.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#etudiants">Gérer les étudiants <span>→</span></a>
+          <a class="btn btn-outline" href="#notes">Consulter les notes</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-top">
+          <div>
+            <span class="muted-label">VUE D'ENSEMBLE</span>
+            <h2>Tableau de bord</h2>
+          </div>
+          <span class="hero-icon">▦</span>
+        </div>
+        <div class="mini-stat-grid">
+          <div class="mini-stat"><span>Étudiants</span><strong id="heroStudents">0</strong></div>
+          <div class="mini-stat"><span>Notes saisies</span><strong id="heroNotes">0</strong></div>
+          <div class="mini-stat"><span>Absences</span><strong id="heroAbsences">0</strong></div>
+        </div>
+        <p class="hero-card-note"><span class="status-dot"></span> Données enregistrées sur cet appareil</p>
+      </div>
+    </section>
 
-        <section id="accueil">
-            <h2>Bienvenue sur notre plateforme</h2>
-            <p>Gérez facilement les étudiants, les notes
-               et les absences dans un seul espace.</p>
-        </section>
+    <section class="stats-grid" aria-label="Statistiques">
+      <article class="stat-card">
+        <div class="stat-icon blue">♙</div>
+        <div><span class="stat-label">Total étudiants</span><strong id="statStudents">0</strong><small>Étudiants enregistrés</small></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon purple">▤</div>
+        <div><span class="stat-label">Total des notes</span><strong id="statNotes">0</strong><small>Évaluations enregistrées</small></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <div><span class="stat-label">Total des absences</span><strong id="statAbsences">0</strong><small>Absences enregistrées</small></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div><span class="stat-label">Moyenne générale</span><strong id="statAverage">—</strong><small>Sur 20</small></div>
+      </article>
+    </section>
 
-        <section id="etudiants">
-            <h2>Gestion des étudiants</h2>
-            <p>Ajouter, rechercher, modifier et supprimer
-               les étudiants.</p>
-            <button>Gérer les étudiants</button>
-        </section>
+    <section id="etudiants" class="panel">
+      <div class="section-heading">
+        <div><span class="eyebrow">DOSSIERS SCOLAIRES</span><h2>Gestion des étudiants</h2><p>Ajouter, rechercher, modifier et supprimer les dossiers des étudiants.</p></div>
+        <span class="section-number">01</span>
+      </div>
+      <form id="studentForm" class="form-grid">
+        <input type="hidden" id="studentId">
+        <label>Nom et prénom<input id="nom" type="text" placeholder="Ex. Aya Hammouti" required></label>
+        <label>Adresse e-mail<input id="email" type="email" placeholder="nom@exemple.com" required></label>
+        <label>Filière<input id="filiere" type="text" placeholder="Ex. SIID" required></label>
+        <label>Niveau d'étude<input id="niveau" type="text" placeholder="Ex. 1ère année" required></label>
+        <div class="form-actions full-width">
+          <button class="btn btn-primary" id="studentSubmit" type="submit">Ajouter l'étudiant</button>
+          <button class="btn btn-light" id="studentCancel" type="button" hidden>Annuler</button>
+        </div>
+      </form>
+      <div class="list-toolbar">
+        <div><h3>Liste des étudiants</h3><span class="helper-text">Les dossiers sont sauvegardés automatiquement.</span></div>
+        <input id="recherche" class="search-input" type="search" placeholder="Rechercher un étudiant…">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Étudiant</th><th>E-mail</th><th>Filière</th><th>Niveau</th><th>Actions</th></tr></thead>
+          <tbody id="listeEtudiants"><tr><td colspan="5" class="empty-state">Aucun étudiant enregistré pour le moment.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
-        <section id="notes">
-            <h2>Gestion des notes</h2>
-            <p>Ajouter et consulter les résultats scolaires.</p>
-            <button>Gérer les notes</button>
-        </section>
+    <section id="notes" class="panel">
+      <div class="section-heading">
+        <div><span class="eyebrow">SUIVI PÉDAGOGIQUE</span><h2>Gestion des notes</h2><p>Enregistrer les évaluations et consulter les résultats par étudiant.</p></div>
+        <span class="section-number">02</span>
+      </div>
+      <form id="noteForm" class="form-grid">
+        <input type="hidden" id="noteId">
+        <label>Étudiant<select id="etudiantNote" required><option value="">Choisir un étudiant</option></select></label>
+        <label>Matière<input id="matiere" type="text" placeholder="Ex. Programmation" required></label>
+        <label>Note sur 20<input id="note" type="number" min="0" max="20" step="0.25" placeholder="Ex. 15" required></label>
+        <label>Coefficient<input id="coefficient" type="number" min="1" step="1" value="1" required></label>
+        <label>Date de l'évaluation<input id="dateNote" type="date" required></label>
+        <div class="form-actions full-width">
+          <button class="btn btn-primary" id="noteSubmit" type="submit">Ajouter la note</button>
+          <button class="btn btn-light" id="noteCancel" type="button" hidden>Annuler</button>
+        </div>
+      </form>
+      <div class="list-toolbar"><div><h3>Historique des notes</h3><span class="helper-text">Modification et suppression disponibles.</span></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Étudiant</th><th>Matière</th><th>Note</th><th>Coefficient</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="listeNotes"><tr><td colspan="6" class="empty-state">Aucune note enregistrée.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
-        <section id="absences">
-            <h2>Gestion des absences</h2>
-            <p>Enregistrer et consulter les absences.</p>
-            <button>Gérer les absences</button>
-        </section>
+    <section id="absences" class="panel">
+      <div class="section-heading">
+        <div><span class="eyebrow">ASSIDUITÉ</span><h2>Gestion des absences</h2><p>Enregistrer, modifier et consulter l'historique des absences.</p></div>
+        <span class="section-number">03</span>
+      </div>
+      <form id="absenceForm" class="form-grid">
+        <input type="hidden" id="absenceId">
+        <label>Étudiant<select id="nomAbsence" required><option value="">Choisir un étudiant</option></select></label>
+        <label>Matière<input id="matiereAbsence" type="text" placeholder="Ex. Mathématiques" required></label>
+        <label>Date de l'absence<input id="dateAbsence" type="date" required></label>
+        <label>Remarque<input id="remarque" type="text" placeholder="Motif ou remarque (facultatif)"></label>
+        <div class="form-actions full-width">
+          <button class="btn btn-primary" id="absenceSubmit" type="submit">Enregistrer l'absence</button>
+          <button class="btn btn-light" id="absenceCancel" type="button" hidden>Annuler</button>
+        </div>
+      </form>
+      <div class="list-toolbar"><div><h3>Historique des absences</h3><span class="helper-text">Toutes les absences enregistrées apparaissent ici.</span></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Étudiant</th><th>Matière</th><th>Date</th><th>Remarque</th><th>Actions</th></tr></thead>
+          <tbody id="listeAbsences"><tr><td colspan="5" class="empty-state">Aucune absence enregistrée.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
-        <section id="connexion">
-            <h2>Connexion</h2>
+    <section id="connexion" class="panel login-panel">
+      <div class="section-heading">
+        <div><span class="eyebrow">ESPACE UTILISATEUR</span><h2>Connexion de démonstration</h2><p>Tester l'affichage d'un profil administrateur ou enseignant.</p></div>
+        <span class="section-number">04</span>
+      </div>
+      <div class="login-layout">
+        <form id="loginForm" class="login-form">
+          <label>Adresse e-mail<input id="loginEmail" type="email" placeholder="admin@edugestion.ma" required></label>
+          <label>Mot de passe<input id="loginPassword" type="password" placeholder="Votre mot de passe" required></label>
+          <button class="btn btn-primary" type="submit">Se connecter</button>
+          <button class="btn btn-light" id="logoutButton" type="button" hidden>Se déconnecter</button>
+          <p id="loginMessage" class="helper-text" aria-live="polite">Comptes de test : admin@edugestion.ma / admin123 ou prof@edugestion.ma / prof123.</p>
+        </form>
+        <aside class="demo-info"><strong>À propos de cette connexion</strong><p>Cette version est un prototype front-end pour la démonstration du projet. Les identifiants sont de test et ne constituent pas un système de sécurité réel. Une authentification sécurisée nécessite un serveur et une base de données.</p></aside>
+      </div>
+    </section>
+  </main>
 
-            <form>
-                <label>Adresse e-mail :</label>
-                <input type="email" required>
-
-                <label>Mot de passe :</label>
-                <input type="password" required>
-
-                <button type="submit">Se connecter</button>
-            </form>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>Projet réalisé par Aya Hammouti et Maryame Louazzani</p>
-        <p>Année universitaire 2026 - 2027</p>
-    </footer>
-
-    <script src="script.js"></script>
-
+  <footer>
+    <div class="footer-brand">EduGestion</div>
+    <p>Projet réalisé par Aya Hammouti, Maryame Louazzani et Khadija.</p>
+    <small>Année universitaire 2026–2027 · Projet de gestion des étudiants</small>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
 </body>
 </html>
