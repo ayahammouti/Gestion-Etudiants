@@ -1,13 +1,34 @@
-LIENS DU PROJET — GESTION DES ÉTUDIANTS
 
-Dépôt GitHub :
+========================================
+LIENS DU PROJET - GESTION DES ETUDIANTS
+========================================
+
+1. DEPOT GITHUB :
 https://github.com/ayahammouti/Gestion-Etudiants
 
-Site déployé :
-À compléter après le déploiement sur Netlify.
+2. TRAVAIL COLLABORATIF - PULL REQUESTS :
 
-Plateforme de déploiement :
+- Amelioration du design CSS :
+https://github.com/ayahammouti/Gestion-Etudiants/pull/3
+
+- Amelioration des fonctionnalites JavaScript :
+https://github.com/ayahammouti/Gestion-Etudiants/pull/2
+
+3. PLATEFORME DE DEPLOIEMENT :
 Netlify
 
-Technologies :
-HTML5, CSS3, JavaScript, localStorage.
+4. LIEN DU SITE WEB :
+A completer apres le deploiement par l'enseignante.
+
+5. TECHNOLOGIES UTILISEES :
+- HTML5
+- CSS3
+- JavaScript
+- LocalStorage
+
+6. EQUIPE DU PROJET :
+- Aya Hammouti
+- Maryame Louazzani
+- Khadija Kodad
+
+
