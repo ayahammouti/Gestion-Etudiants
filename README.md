@@ -42,6 +42,6 @@ Les données sont enregistrées dans le `localStorage` du navigateur utilisé. E
 ## Équipe
 - Aya Hammouti
 - Maryame Louazzani
-- Khadija
+- Khadija Kodad
 
 Année universitaire : 2026–2027
